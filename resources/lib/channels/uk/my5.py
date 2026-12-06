@@ -532,7 +532,7 @@ def list_collections(plugin, browse_name, **kwargs):
                 item.art["fanart"] = ''
                 # END MY5-001: display My5 artwork instead of CUTV artwork                
                 yield item
-        except (ValueError, AttributeError):
+        except (KeyError, ValueError, AttributeError):
             pass
 
     elif items_type == 'Watchable':
@@ -563,6 +563,14 @@ def list_corona_collection(_, browse_name):
             yield parse_watchable(item)
         elif item_type == 'Show':
             yield parse_show(item)
+        elif item_type == 'Channel' and item.get('live'):
+            chan_id = item['id']
+            li = Listitem()
+            li.label = item.get('name', chan_id)
+            li.art['thumb'] = BASE_IMG + f'/channel/{chan_id}/512x512.png'
+            li.set_callback(get_live_url, item_id=chan_id)
+            item_post_treatment(li)
+            yield li
         else:
             continue
 
